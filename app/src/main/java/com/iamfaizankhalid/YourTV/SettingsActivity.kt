@@ -29,6 +29,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.bandwidthLimitRow.setOnClickListener { changeBandwidthLimit(1) }
         updateBandwidthLimitLabel()
 
+        binding.forceMaxResolutionRow.setOnClickListener { changeForceMaxResolution(1) }
+        updateForceMaxResolutionLabel()
+
         binding.permissionButton.setOnClickListener { openOverlaySettings() }
 
         binding.autoStartRow.requestFocus()
@@ -38,6 +41,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onResume()
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
         updateBandwidthLimitLabel()
+        updateForceMaxResolutionLabel()
         updatePermissionRow()
     }
 
@@ -63,12 +67,20 @@ class SettingsActivity : AppCompatActivity() {
                             changeBandwidthLimit(-1)
                             return true
                         }
+                        binding.forceMaxResolutionRow -> {
+                            changeForceMaxResolution(-1)
+                            return true
+                        }
                     }
                 }
                 KeyEvent.KEYCODE_DPAD_RIGHT -> {
                     when (currentFocus) {
                         binding.bandwidthLimitRow -> {
                             changeBandwidthLimit(1)
+                            return true
+                        }
+                        binding.forceMaxResolutionRow -> {
+                            changeForceMaxResolution(1)
                             return true
                         }
                     }
@@ -82,6 +94,24 @@ class SettingsActivity : AppCompatActivity() {
         val next = BandwidthLimit.next(this, BandwidthLimit.get(this), delta)
         BandwidthLimit.set(this, next)
         updateBandwidthLimitLabel()
+        // Changing the bandwidth resets the forced resolution.
+        ForceMaxResolution.set(this, ForceMaxResolution.DISABLED)
+        updateForceMaxResolutionLabel()
+    }
+
+    private fun changeForceMaxResolution(delta: Int) {
+        if (BandwidthLimit.get(this) == BandwidthLimit.NONE) return
+        val next = ForceMaxResolution.next(this, ForceMaxResolution.get(this), delta)
+        ForceMaxResolution.set(this, next)
+        updateForceMaxResolutionLabel()
+    }
+
+    private fun updateForceMaxResolutionLabel() {
+        binding.forceMaxResolutionValue.text =
+            ForceMaxResolution.label(this, ForceMaxResolution.get(this))
+        val enabled = BandwidthLimit.get(this) != BandwidthLimit.NONE
+        binding.forceMaxResolutionRow.alpha = if (enabled) 1f else 0.5f
+        binding.forceMaxResolutionRow.isClickable = enabled
     }
 
     private fun updateBandwidthLimitLabel() {

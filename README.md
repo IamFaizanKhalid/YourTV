@@ -49,6 +49,7 @@ Open the channel list and choose the **gear** to reach Settings.
 | --- | --- |
 | **Open when the TV starts** | Launches YourTV automatically when the TV boots. |
 | **Bandwidth limit** | **None** by default. Choose **250 kbps** up to **10 Mbps** to cap how much data streaming uses. Start low on slow connections and increase if playback stutters. |
+| **Force max resolution** | **Disabled** by default. If playback keeps buffering above this resolution, the app temporarily lowers the bandwidth for that channel so the stream falls back. Options follow your bandwidth limit. |
 
 Use **Left/Right** on the remote to change a setting, or press **OK** to step through the options.
 

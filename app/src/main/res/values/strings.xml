@@ -26,4 +26,7 @@
     <string name="bandwidth_limit_title">Bandwidth limit</string>
     <string name="bandwidth_limit_description">Limit streaming bandwidth. Press left or right to change.</string>
     <string name="bandwidth_limit_none">None</string>
+    <string name="force_max_resolution_title">Force max resolution</string>
+    <string name="force_max_resolution_description">Fall back to this resolution if playback keeps buffering. Options follow the bandwidth limit.</string>
+    <string name="force_max_resolution_disabled">Disabled</string>
 </resources>

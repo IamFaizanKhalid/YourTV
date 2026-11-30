@@ -10,6 +10,18 @@ object AppSettings {
     private const val PREFS = "app_settings"
     private const val KEY_AUTO_START = "auto_start"
     private const val KEY_BANDWIDTH_LIMIT = "bandwidth_limit_kbps"
+    private const val KEY_FORCE_MAX_RESOLUTION = "force_max_resolution"
+
+    fun forceMaxResolution(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_FORCE_MAX_RESOLUTION, 0)
+
+    fun setForceMaxResolution(context: Context, value: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_FORCE_MAX_RESOLUTION, value)
+            .apply()
+    }
 
     /** Bandwidth limit in kbps, 0 for unlimited. */
     fun bandwidthLimitKbps(context: Context): Int =

@@ -80,6 +80,10 @@ class PlayerActivity : AppCompatActivity() {
     private var slowBufferWarningShown = false
     private var hasStartedPlayback = false
     private var switchingToLatestStream = false
+    private var playbackHeight = 0
+    private val forcedCaps = mutableMapOf<Int, Int>()
+    private var capAppliedAt = 0L
+    private var appliedForceMax = ForceMaxResolution.DISABLED
     private var retryCountdown: Runnable? = null
     private var startupCheck: Runnable? = null
     private var bufferingStatus: Runnable? = null
@@ -129,6 +133,7 @@ class PlayerActivity : AppCompatActivity() {
         window.decorView.post { hideSystemBars() }
 
         appliedBandwidthLimit = BandwidthLimit.get(this)
+        appliedForceMax = ForceMaxResolution.get(this)
 
         playerListener = object : AbstractYouTubePlayerListener() {
             override fun onReady(player: YouTubePlayer) {
@@ -183,7 +188,9 @@ class PlayerActivity : AppCompatActivity() {
                 playbackQuality: PlayerConstants.PlaybackQuality
             ) {
                 Log.d(TAG, "Quality: $playbackQuality")
+                playbackHeight = qualityHeight(playbackQuality)
                 binding.playbackResolution.text = qualityLabel(playbackQuality)
+                enforceForcedCap()
             }
         }
 
@@ -280,8 +287,10 @@ class PlayerActivity : AppCompatActivity() {
      * Routes WebView traffic through the local throttling proxy. The player is
      * only initialized from [onApplied], so the first requests already use it.
      */
-    private fun applyBandwidthProxy(onApplied: () -> Unit) {
-        val kbps = BandwidthLimit.get(this)
+    private fun applyBandwidthProxy(
+        kbps: Int = effectiveKbps(),
+        onApplied: () -> Unit
+    ) {
         if (kbps <= 0) {
             releaseBandwidthProxy(clearOverride = true) { onApplied() }
             return
@@ -356,12 +365,19 @@ class PlayerActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        // The bandwidth setting may have changed while this activity was stopped.
+        // Settings may have changed while this activity was stopped. Any saved
+        // per-channel caps only make sense for the settings they were made under.
         val bandwidthLimit = BandwidthLimit.get(this)
-        if (bandwidthLimit != appliedBandwidthLimit) {
+        val forceMax = ForceMaxResolution.get(this)
+        if (bandwidthLimit != appliedBandwidthLimit || forceMax != appliedForceMax) {
+            val hadCaps = forcedCaps.isNotEmpty()
             appliedBandwidthLimit = bandwidthLimit
+            appliedForceMax = forceMax
+            forcedCaps.clear()
+            // Only restart if a cap was actually in force; otherwise the new
+            // limit just applies to the next requests.
             applyBandwidthProxy {
-                if (playerInitialized && youTubePlayer != null) {
+                if (hadCaps && playerInitialized && youTubePlayer != null) {
                     loadCurrentChannel(recordView = false)
                 }
             }
@@ -434,6 +450,7 @@ class PlayerActivity : AppCompatActivity() {
         hasStartedPlayback = false
         switchingToLatestStream = false
         currentVideoId = null
+        playbackHeight = 0
         binding.playbackResolution.text = ""
         cachedFetchedAt = 0L
         dailyRefreshStarted = false
@@ -687,7 +704,10 @@ class PlayerActivity : AppCompatActivity() {
                                 playerState != PlayerConstants.PlayerState.PLAYING)
                     if (stillStalled) {
                         if (reachable) {
-                            if (slowBufferWarningShown) {
+                            if (maybeApplyForcedCap()) {
+                                // Reloading with a lower internal limit; YouTube
+                                // should now pick the chosen resolution.
+                            } else if (slowBufferWarningShown) {
                                 // Still stalled after the warning: the connection may
                                 // have recovered on another provider without the player
                                 // noticing, so restart the stream instead of staying stuck.
@@ -805,6 +825,77 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun isOnline(): Boolean = NetworkState.isOnline(this)
+
+    private fun qualityHeight(quality: PlayerConstants.PlaybackQuality): Int = when (quality) {
+        PlayerConstants.PlaybackQuality.SMALL -> 240
+        PlayerConstants.PlaybackQuality.MEDIUM -> 360
+        PlayerConstants.PlaybackQuality.LARGE -> 480
+        PlayerConstants.PlaybackQuality.HD720 -> 720
+        PlayerConstants.PlaybackQuality.HD1080 -> 1080
+        PlayerConstants.PlaybackQuality.HIGH_RES -> 1440
+        else -> 0
+    }
+
+    /** The user limit, lowered for a channel that needed the forced cap. */
+    private fun effectiveKbps(): Int {
+        val user = BandwidthLimit.get(this)
+        val cap = forcedCaps[channelIndex] ?: return user
+        return if (user <= 0) cap else minOf(user, cap)
+    }
+
+    /**
+     * While the stream keeps buffering above the forced resolution, step this
+     * channel's internal limit down towards what that resolution needs.
+     */
+    private fun maybeApplyForcedCap(): Boolean {
+        val target = ForceMaxResolution.get(this)
+        if (target == ForceMaxResolution.DISABLED) return false
+        if (playbackHeight == 0 || playbackHeight <= target) return false
+
+        val targetKbps = ForceMaxResolution.requiredKbps(target)
+        val userKbps = BandwidthLimit.get(this)
+        if (targetKbps <= 0 || userKbps in 1..targetKbps) return false
+
+        val requiredNow = ForceMaxResolution.requiredKbps(playbackHeight)
+        val start = if (requiredNow > 0) minOf(userKbps, requiredNow) else userKbps
+        val current = forcedCaps[channelIndex] ?: start
+        if (current <= targetKbps) return false
+
+        val next = maxOf(targetKbps, current * 7 / 10)
+        if (next >= current) return false
+
+        forcedCaps[channelIndex] = next
+        capAppliedAt = SystemClock.elapsedRealtime()
+        cancelSlowBufferCheck()
+        applyBandwidthProxy(next) {
+            if (playerInitialized && youTubePlayer != null) {
+                loadCurrentChannel(recordView = false)
+            }
+        }
+        return true
+    }
+
+    /**
+     * Once a channel has a forced cap it stays: if the stream still climbs
+     * above the chosen resolution, step the limit down further.
+     */
+    private fun enforceForcedCap() {
+        val current = forcedCaps[channelIndex] ?: return
+        val target = ForceMaxResolution.get(this)
+        if (target == ForceMaxResolution.DISABLED) return
+        if (playbackHeight <= target) return
+        // Ignore the quality reports from the reload that applied the cap.
+        if (SystemClock.elapsedRealtime() - capAppliedAt < 20_000L) return
+
+        val targetKbps = ForceMaxResolution.requiredKbps(target)
+        if (current <= targetKbps) return
+        val next = maxOf(targetKbps, current * 7 / 10)
+        if (next >= current) return
+
+        forcedCaps[channelIndex] = next
+        capAppliedAt = SystemClock.elapsedRealtime()
+        applyBandwidthProxy(next) { }
+    }
 
     private fun qualityLabel(quality: PlayerConstants.PlaybackQuality): String = when (quality) {
         PlayerConstants.PlaybackQuality.SMALL -> "240p"
@@ -945,6 +1036,9 @@ class PlayerActivity : AppCompatActivity() {
         previousChannelIndex = channelIndex
         channelIndex = index
         LastChannel.set(this, index)
+        // Caps are per channel: apply the saved cap for the new channel, or the
+        // normal bandwidth limit when it has none.
+        if (forcedCaps.isNotEmpty()) applyBandwidthProxy { }
         loadCurrentChannel()
     }
 
