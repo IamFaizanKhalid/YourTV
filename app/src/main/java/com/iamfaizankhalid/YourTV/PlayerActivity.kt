@@ -11,7 +11,9 @@ import android.view.KeyEvent
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.WebView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -158,6 +160,7 @@ class PlayerActivity : AppCompatActivity() {
                     cancelStaleStreamCheck()
                     slowBufferWarningShown = false
                     refreshCachedStreamIfStale()
+                    refreshPlaybackQuality()
                 } else if (state == PlayerConstants.PlayerState.BUFFERING) {
                     cancelStartupCheck()
                     if (retryCountdown == null && !slowBufferWarningShown &&
@@ -189,7 +192,11 @@ class PlayerActivity : AppCompatActivity() {
             ) {
                 Log.d(TAG, "Quality: $playbackQuality")
                 playbackHeight = qualityHeight(playbackQuality)
-                binding.playbackResolution.text = qualityLabel(playbackQuality)
+                val label = qualityLabel(playbackQuality)
+                if (label.isNotEmpty()) {
+                    binding.playbackResolution.text = label
+                    binding.playbackResolution.visibility = View.VISIBLE
+                }
                 enforceForcedCap()
             }
         }
@@ -895,6 +902,48 @@ class PlayerActivity : AppCompatActivity() {
         forcedCaps[channelIndex] = next
         capAppliedAt = SystemClock.elapsedRealtime()
         applyBandwidthProxy(next) { }
+    }
+
+    /**
+     * The library only reports quality when it changes, so a channel switch can
+     * leave the label blank. Ask the iframe API directly once per playback.
+     */
+    private fun refreshPlaybackQuality(retry: Boolean = true) {
+        val webView = findWebView() ?: return
+        webView.evaluateJavascript(
+            "(function(){try{return player.getPlaybackQuality()}catch(e){return null}})()"
+        ) { value ->
+            val height = qualityHeight(value?.trim()?.trim('"'))
+            if (height > 0) {
+                playbackHeight = height
+                binding.playbackResolution.text = "${height}p"
+                binding.playbackResolution.visibility = View.VISIBLE
+                enforceForcedCap()
+            } else if (retry) {
+                handler.postDelayed({ refreshPlaybackQuality(retry = false) }, 1_000L)
+            }
+        }
+    }
+
+    private fun findWebView(view: View = binding.youtubePlayerView): WebView? {
+        if (view is WebView) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                findWebView(view.getChildAt(index))?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun qualityHeight(quality: String?): Int = when (quality?.lowercase()) {
+        "small" -> 240
+        "medium" -> 360
+        "large" -> 480
+        "hd720" -> 720
+        "hd1080" -> 1080
+        "hd1440", "highres" -> 1440
+        "hd2160" -> 2160
+        else -> 0
     }
 
     private fun qualityLabel(quality: PlayerConstants.PlaybackQuality): String = when (quality) {
