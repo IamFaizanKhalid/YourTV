@@ -52,7 +52,7 @@ Open the channel list and choose the **gear** to reach Settings.
 | **Bandwidth limit** | **None** by default. Choose **250 kbps** up to **10 Mbps** to cap how much data streaming uses. Start low on slow connections and increase if playback stutters. |
 | **Force max resolution** | **Disabled** by default. If playback keeps buffering above this resolution, the app temporarily lowers the bandwidth for that channel so the stream falls back. Options follow your bandwidth limit. |
 | **Volume boost** | **Off** by default. Choose **Low**, **Medium**, or **High** to make playback sound louder without changing your TV volume. |
-| **Auto update** | **On** by default. Checks the latest GitHub release in the background when the app opens and offers **Update now**, **Later**, or **Skip this version**. **Check now** checks immediately. **Update now** downloads `app-release.apk` (or `app-debug.apk` if no release APK exists) and opens the installer. |
+| **Auto update** | **On** by default. Checks the latest GitHub release when the app opens, downloads `app-release.apk` (or `app-debug.apk` if no release APK exists) in the background, then offers **Update now**, **Later**, or **Skip this version**. The downloaded APK is kept until it is installed, skipped, or replaced by a newer release. **Check now** checks immediately; **Update now** opens the system installer. |
 
 Use **Left/Right** on the remote to change a setting, or press **OK** to step through the options.
 

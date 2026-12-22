@@ -77,7 +77,20 @@ object UpdateChecker {
     fun isUpdateAvailable(context: Context, latestVersion: String): Boolean {
         val current = normalize(currentVersion(context))
         val latest = normalize(latestVersion)
-        return current.isNotEmpty() && latest.isNotEmpty() && current != latest
+        if (current.isEmpty() || latest.isEmpty()) return false
+        return compareVersions(latest, current) > 0
+    }
+
+    private fun compareVersions(left: String, right: String): Int {
+        val leftParts = left.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val rightParts = right.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val size = maxOf(leftParts.size, rightParts.size)
+        for (index in 0 until size) {
+            val leftValue = leftParts.getOrElse(index) { 0 }
+            val rightValue = rightParts.getOrElse(index) { 0 }
+            if (leftValue != rightValue) return leftValue.compareTo(rightValue)
+        }
+        return 0
     }
 
     suspend fun latestRelease(): Release? = withContext(Dispatchers.IO) {
@@ -156,6 +169,49 @@ object UpdateChecker {
         return null
     }
 
+    private fun updatesDir(context: Context): File = File(context.filesDir, "updates")
+
+    fun downloadedApk(context: Context, version: String): File? {
+        val file = File(updatesDir(context), "YourTV-${normalize(version)}.apk")
+        return file.takeIf { it.isFile && it.length() > 0 }
+    }
+
+    /** Keeps only the downloaded APK for [keepVersion], or deletes all when null. */
+    fun cleanupDownloads(context: Context, keepVersion: String?) {
+        val keepName = keepVersion?.let { "YourTV-${normalize(it)}.apk" }
+        updatesDir(context).listFiles()?.forEach { file ->
+            if (file.name != keepName) file.delete()
+        }
+        File(context.cacheDir, "updates").listFiles()?.forEach { file ->
+            file.delete()
+        }
+    }
+
+    /** Removes the downloaded APK once that version is installed. */
+    fun cleanupInstalled(context: Context) {
+        val current = normalize(currentVersion(context))
+        if (current.isEmpty()) return
+        val name = "YourTV-$current.apk"
+        updatesDir(context).listFiles()?.forEach { file ->
+            if (file.name == name) file.delete()
+        }
+        File(context.cacheDir, "updates").listFiles()?.forEach { file ->
+            if (file.name == name) file.delete()
+        }
+    }
+
+    /** Downloads silently, reusing an existing APK for the same version. */
+    suspend fun ensureDownloaded(context: Context, release: Release): File? {
+        downloadedApk(context, release.version)?.let { return it }
+        if (downloading) return null
+        downloading = true
+        return try {
+            downloadToFile(context.applicationContext, release) {}
+        } finally {
+            downloading = false
+        }
+    }
+
     fun showDialog(activity: AppCompatActivity, release: Release) {
         if (activity.isFinishing || activity.isDestroyed) return
         val current = normalize(currentVersion(activity))
@@ -168,10 +224,18 @@ object UpdateChecker {
                     current
                 )
             )
-            .setPositiveButton(R.string.update_now) { _, _ -> startUpdate(activity, release) }
+            .setPositiveButton(R.string.update_now) { _, _ ->
+                val downloaded = downloadedApk(activity, release.version)
+                if (downloaded != null) {
+                    installOrRequestPermission(activity, downloaded)
+                } else {
+                    startUpdate(activity, release)
+                }
+            }
             .setNegativeButton(R.string.update_later, null)
             .setNeutralButton(R.string.skip_this_version) { _, _ ->
                 AppSettings.setSkippedUpdateVersion(activity, release.version)
+                cleanupDownloads(activity, null)
             }
             .show()
     }
@@ -182,11 +246,16 @@ object UpdateChecker {
             openReleasePage(activity, release)
             return
         }
+        downloadedApk(activity, release.version)?.let { file ->
+            installOrRequestPermission(activity, file)
+            return
+        }
         if (downloading) {
             Toast.makeText(activity, R.string.update_download_in_progress, Toast.LENGTH_SHORT).show()
             return
         }
         downloading = true
+        cleanupDownloads(activity, release.version)
 
         val content = LayoutInflater.from(activity).inflate(R.layout.dialog_update_progress, null)
         val progressText = content.findViewById<TextView>(R.id.updateProgressText)
@@ -201,7 +270,7 @@ object UpdateChecker {
 
         activity.lifecycleScope.launch {
             try {
-                val file = downloadApk(activity.applicationContext, release) { percent ->
+                val file = downloadToFile(activity.applicationContext, release) { percent ->
                     progressBar.progress = percent
                     progressText.text =
                         activity.getString(R.string.update_downloading_message, release.version, percent)
@@ -219,13 +288,13 @@ object UpdateChecker {
         }
     }
 
-    private suspend fun downloadApk(
+    private suspend fun downloadToFile(
         context: Context,
         release: Release,
         onProgress: (Int) -> Unit
     ): File? = withContext(Dispatchers.IO) {
         val url = release.apkUrl ?: return@withContext null
-        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        val dir = updatesDir(context).apply { mkdirs() }
         val target = File(dir, "YourTV-${release.version}.apk")
         val part = File(dir, "${target.name}.part")
         try {

@@ -32,6 +32,7 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        UpdateChecker.cleanupInstalled(this)
 
         binding.autoStartRow.setOnClickListener { toggleAutoStart() }
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
@@ -217,6 +218,7 @@ class SettingsActivity : AppCompatActivity() {
             } else if (UpdateChecker.isUpdateAvailable(this@SettingsActivity, release.version)) {
                 UpdateChecker.showDialog(this@SettingsActivity, release)
             } else {
+                UpdateChecker.cleanupDownloads(this@SettingsActivity, null)
                 Toast.makeText(this@SettingsActivity, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
             }
         }

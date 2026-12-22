@@ -124,6 +124,7 @@ class PlayerActivity : AppCompatActivity() {
         ignoreOkUntil = SystemClock.uptimeMillis() + 800
 
         streamRepository = LiveStreamRepository(this)
+        UpdateChecker.cleanupInstalled(this)
 
         val requestedIndex = intent.getIntExtra(EXTRA_CHANNEL_INDEX, -1)
         channelIndex = if (requestedIndex in Channels.all.indices) {
@@ -269,8 +270,17 @@ class PlayerActivity : AppCompatActivity() {
         if (!AppSettings.isAutoUpdateEnabled(this)) return
         lifecycleScope.launch {
             val release = UpdateChecker.latestRelease() ?: return@launch
-            if (!UpdateChecker.isUpdateAvailable(this@PlayerActivity, release.version)) return@launch
-            if (AppSettings.skippedUpdateVersion(this@PlayerActivity) == release.version) return@launch
+            if (!UpdateChecker.isUpdateAvailable(this@PlayerActivity, release.version)) {
+                UpdateChecker.cleanupDownloads(this@PlayerActivity, null)
+                return@launch
+            }
+            if (AppSettings.skippedUpdateVersion(this@PlayerActivity) == release.version) {
+                UpdateChecker.cleanupDownloads(this@PlayerActivity, null)
+                return@launch
+            }
+            UpdateChecker.cleanupDownloads(this@PlayerActivity, release.version)
+            // Download silently first; the dialog appears once the APK is ready.
+            UpdateChecker.ensureDownloaded(this@PlayerActivity, release)
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 if (!isFinishing && !isDestroyed) {
                     UpdateChecker.showDialog(this@PlayerActivity, release)
