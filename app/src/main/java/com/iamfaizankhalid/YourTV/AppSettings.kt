@@ -15,6 +15,7 @@ object AppSettings {
     private const val KEY_AUTO_UPDATE = "auto_update"
     private const val KEY_SKIPPED_UPDATE_VERSION = "skipped_update_version"
     private const val KEY_PENDING_UPDATE_APK = "pending_update_apk"
+    private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
 
     fun isAutoUpdateEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -35,6 +36,17 @@ object AppSettings {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SKIPPED_UPDATE_VERSION, version)
+            .apply()
+    }
+
+    fun lastUpdateCheck(context: Context): Long =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getLong(KEY_LAST_UPDATE_CHECK, 0L)
+
+    fun setLastUpdateCheck(context: Context, time: Long) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_LAST_UPDATE_CHECK, time)
             .apply()
     }
 

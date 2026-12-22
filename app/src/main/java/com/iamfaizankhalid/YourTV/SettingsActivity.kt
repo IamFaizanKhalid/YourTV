@@ -1,7 +1,9 @@
 package com.iamfaizankhalid.YourTV
 
+import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +18,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -25,6 +28,11 @@ import com.iamfaizankhalid.YourTV.databinding.ActivitySettingsBinding
 class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private var checkingUpdate = false
+    private val roleRequestLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        updateLauncherRow()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +60,8 @@ class SettingsActivity : AppCompatActivity() {
         updateVolumeBoostLabel()
 
         binding.permissionButton.setOnClickListener { openOverlaySettings() }
+        binding.launcherButton.setOnClickListener { requestDefaultLauncher() }
+        updateLauncherRow()
         setupAboutSection()
 
         binding.autoStartRow.requestFocus()
@@ -66,6 +76,7 @@ class SettingsActivity : AppCompatActivity() {
         updateForceMaxResolutionLabel()
         updateVolumeBoostLabel()
         updatePermissionRow()
+        updateLauncherRow()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -215,11 +226,16 @@ class SettingsActivity : AppCompatActivity() {
             checkingUpdate = false
             if (release == null) {
                 Toast.makeText(this@SettingsActivity, R.string.update_check_failed, Toast.LENGTH_SHORT).show()
-            } else if (UpdateChecker.isUpdateAvailable(this@SettingsActivity, release.version)) {
-                UpdateChecker.showDialog(this@SettingsActivity, release)
+            } else if (release.apkUrl == null) {
+                Toast.makeText(this@SettingsActivity, R.string.update_no_apk, Toast.LENGTH_SHORT).show()
             } else {
-                UpdateChecker.cleanupDownloads(this@SettingsActivity, null)
-                Toast.makeText(this@SettingsActivity, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
+                AppSettings.setLastUpdateCheck(this@SettingsActivity, System.currentTimeMillis())
+                if (UpdateChecker.isUpdateAvailable(this@SettingsActivity, release.version)) {
+                    UpdateChecker.showDialog(this@SettingsActivity, release)
+                } else {
+                    UpdateChecker.cleanupDownloads(this@SettingsActivity, null)
+                    Toast.makeText(this@SettingsActivity, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -245,6 +261,57 @@ class SettingsActivity : AppCompatActivity() {
             else R.string.auto_start_permission_missing
         )
         binding.permissionButton.visibility = if (allowed) View.GONE else View.VISIBLE
+    }
+
+    private fun updateLauncherRow() {
+        val isDefault = isDefaultLauncher()
+        binding.launcherStatus.text = getString(
+            if (isDefault) R.string.default_launcher_yes else R.string.default_launcher_no
+        )
+        binding.launcherButton.visibility = if (isDefault) View.GONE else View.VISIBLE
+    }
+
+    private fun isDefaultLauncher(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                return roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+            }
+        }
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        @Suppress("DEPRECATION")
+        val resolved = packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        return resolved?.activityInfo?.packageName == packageName
+    }
+
+    private fun requestDefaultLauncher() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                if (!roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
+                    try {
+                        roleRequestLauncher.launch(
+                            roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)
+                        )
+                    } catch (_: Exception) {
+                        openHomeSettings()
+                    }
+                }
+                return
+            }
+        }
+        openHomeSettings()
+    }
+
+    private fun openHomeSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun openOverlaySettings() {

@@ -31,6 +31,7 @@ object UpdateChecker {
     private const val TAG = "YourTVUpdate"
     private const val REPO_URL = "https://github.com/IamFaizanKhalid/YourTV"
     private const val LATEST_RELEASE_URL = "$REPO_URL/releases/latest"
+    const val AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
 
     data class Release(
         val tag: String,

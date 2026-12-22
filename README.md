@@ -49,10 +49,11 @@ Open the channel list and choose the **gear** to reach Settings.
 | --- | --- |
 | **Open when the TV starts** | Launches YourTV automatically when the TV boots. |
 | **Auto-start permission** | Shows whether Android allows YourTV to display over other apps so it can start automatically, with an **Allow** button. |
+| **Default launcher** | Shows whether YourTV is the default Home app, with a **Set default** button that opens the system prompt. |
 | **Bandwidth limit** | **None** by default. Choose **250 kbps** up to **10 Mbps** to cap how much data streaming uses. Start low on slow connections and increase if playback stutters. |
 | **Force max resolution** | **Disabled** by default. If playback keeps buffering above this resolution, the app temporarily lowers the bandwidth for that channel so the stream falls back. Options follow your bandwidth limit. |
 | **Volume boost** | **Off** by default. Choose **Low**, **Medium**, or **High** to make playback sound louder without changing your TV volume. |
-| **Auto update** | **On** by default. Checks the latest GitHub release when the app opens, downloads `app-release.apk` (or `app-debug.apk` if no release APK exists) in the background, then offers **Update now**, **Later**, or **Skip this version**. The downloaded APK is kept until it is installed, skipped, or replaced by a newer release. **Check now** checks immediately; **Update now** opens the system installer. |
+| **Auto update** | **On** by default. Checks the latest GitHub release at most once a day when the app opens, downloads `app-release.apk` (or `app-debug.apk` if no release APK exists) in the background, then offers **Update now**, **Later**, or **Skip this version**. Releases without an APK are ignored and checked again on the next app open. The downloaded APK is kept until it is installed, skipped, or replaced by a newer release. **Check now** checks immediately; **Update now** opens the system installer. |
 
 Use **Left/Right** on the remote to change a setting, or press **OK** to step through the options.
 

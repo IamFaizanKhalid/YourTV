@@ -268,8 +268,13 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun checkForUpdateOnOpen() {
         if (!AppSettings.isAutoUpdateEnabled(this)) return
+        val now = System.currentTimeMillis()
+        if (now - AppSettings.lastUpdateCheck(this) < UpdateChecker.AUTO_CHECK_INTERVAL_MS) return
         lifecycleScope.launch {
             val release = UpdateChecker.latestRelease() ?: return@launch
+            // A release without an APK is ignored; retry on the next app open.
+            if (release.apkUrl == null) return@launch
+            AppSettings.setLastUpdateCheck(this@PlayerActivity, now)
             if (!UpdateChecker.isUpdateAvailable(this@PlayerActivity, release.version)) {
                 UpdateChecker.cleanupDownloads(this@PlayerActivity, null)
                 return@launch
