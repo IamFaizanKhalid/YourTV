@@ -140,6 +140,7 @@ class PlayerActivity : AppCompatActivity() {
         playerListener = object : AbstractYouTubePlayerListener() {
             override fun onReady(player: YouTubePlayer) {
                 youTubePlayer = player
+                player.setVolume(100)
                 loadCurrentChannel()
             }
 
@@ -545,7 +546,10 @@ class PlayerActivity : AppCompatActivity() {
         dailyRefreshStarted = false
         retryingStream = false
         setOverlayIcon(stream.icon)
-        youTubePlayer?.loadVideo(stream.videoId, 0f)
+        youTubePlayer?.let {
+            it.setVolume(100)
+            it.loadVideo(stream.videoId, 0f)
+        }
 
         if (fromCache) {
             scheduleStaleStreamCheck(generation)
