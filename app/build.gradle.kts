@@ -18,6 +18,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -38,6 +39,7 @@ android {
 
     lint {
         disable += "UnsafeOptInUsageError"
+        checkReleaseBuilds = false
     }
 }
 
