@@ -1,12 +1,18 @@
 package com.iamfaizankhalid.YourTV
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.UnderlineSpan
 import android.view.KeyEvent
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -36,6 +42,7 @@ class SettingsActivity : AppCompatActivity() {
         updateVolumeBoostLabel()
 
         binding.permissionButton.setOnClickListener { openOverlaySettings() }
+        setupAboutSection()
 
         binding.autoStartRow.requestFocus()
     }
@@ -140,6 +147,45 @@ class SettingsActivity : AppCompatActivity() {
     private fun updateBandwidthLimitLabel() {
         binding.bandwidthLimitValue.text =
             BandwidthLimit.label(this, BandwidthLimit.get(this))
+    }
+
+    private fun setupAboutSection() {
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        } catch (error: Exception) {
+            ""
+        }
+        binding.appVersion.text = getString(R.string.version_format, versionName)
+
+        val name = getString(R.string.developer_name)
+        val credit = getString(R.string.made_with_love, name)
+        val spannable = SpannableString(credit)
+        val start = credit.indexOf(name)
+        if (start >= 0) {
+            val end = start + name.length
+            spannable.setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(this, R.color.accent)),
+                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            spannable.setSpan(
+                UnderlineSpan(),
+                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        binding.madeBy.text = spannable
+        binding.madeBy.setOnClickListener { openDeveloperProfile() }
+    }
+
+    private fun openDeveloperProfile() {
+        try {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/IamFaizanKhalid")
+                )
+            )
+        } catch (_: ActivityNotFoundException) {
+        }
     }
 
     private fun toggleAutoStart() {

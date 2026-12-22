@@ -35,4 +35,7 @@
     <string name="volume_boost_low">Low</string>
     <string name="volume_boost_medium">Medium</string>
     <string name="volume_boost_high">High</string>
+    <string name="developer_name">Faizan Khalid</string>
+    <string name="version_format">Version %1$s</string>
+    <string name="made_with_love">Made with ♥ by %1$s</string>
 </resources>
