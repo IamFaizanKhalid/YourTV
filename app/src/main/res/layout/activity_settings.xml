@@ -265,12 +265,13 @@
             android:paddingVertical="10dp"
             android:text="@string/allow"
             android:textColor="@color/text_primary" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/aboutSection"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="24dp"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingBottom="24dp">
@@ -310,7 +311,6 @@
             android:paddingVertical="10dp"
             android:textColor="@color/text_secondary"
             android:textSize="16sp" />
-    </LinearLayout>
     </LinearLayout>
 </LinearLayout>
 </ScrollView>
