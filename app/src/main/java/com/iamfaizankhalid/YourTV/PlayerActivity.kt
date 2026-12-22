@@ -21,7 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.whenResumed
+import androidx.lifecycle.withResumed
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.webkit.ProxyConfig
@@ -291,7 +291,7 @@ class PlayerActivity : AppCompatActivity() {
                     UpdateChecker.showDialog(this@PlayerActivity, release)
                 }
             } else {
-                lifecycle.whenResumed {
+                lifecycle.withResumed {
                     if (!isFinishing && !isDestroyed) {
                         UpdateChecker.showDialog(this@PlayerActivity, release)
                     }

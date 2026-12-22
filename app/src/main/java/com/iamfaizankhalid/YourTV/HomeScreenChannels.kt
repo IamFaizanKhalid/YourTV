@@ -60,7 +60,7 @@ class HomeScreenChannels(context: Context) {
                         .setWeight(channelCount - rank)
 
                     val program = builder.build()
-                    if (existingProgram != null && existingProgramId != null) {
+                    if (existingProgramId != null && existingProgram != null) {
                         helper.updatePreviewProgram(existingProgramId, program)
                     } else {
                         helper.publishPreviewProgram(program)
