@@ -12,6 +12,30 @@ object AppSettings {
     private const val KEY_BANDWIDTH_LIMIT = "bandwidth_limit_kbps"
     private const val KEY_FORCE_MAX_RESOLUTION = "force_max_resolution"
     private const val KEY_VOLUME_BOOST = "volume_boost"
+    private const val KEY_AUTO_UPDATE = "auto_update"
+    private const val KEY_SKIPPED_UPDATE_VERSION = "skipped_update_version"
+
+    fun isAutoUpdateEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_UPDATE, true)
+
+    fun setAutoUpdateEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AUTO_UPDATE, enabled)
+            .apply()
+    }
+
+    fun skippedUpdateVersion(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SKIPPED_UPDATE_VERSION, "").orEmpty()
+
+    fun setSkippedUpdateVersion(context: Context, version: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SKIPPED_UPDATE_VERSION, version)
+            .apply()
+    }
 
     fun volumeBoost(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

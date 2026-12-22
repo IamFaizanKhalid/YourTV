@@ -21,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.whenResumed
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.webkit.ProxyConfig
@@ -261,6 +262,27 @@ class PlayerActivity : AppCompatActivity() {
 
         // Always start with "Loading…"; the watchdog reports network problems.
         initializePlayerWithBandwidthLimit()
+        checkForUpdateOnOpen()
+    }
+
+    private fun checkForUpdateOnOpen() {
+        if (!AppSettings.isAutoUpdateEnabled(this)) return
+        lifecycleScope.launch {
+            val release = UpdateChecker.latestRelease() ?: return@launch
+            if (!UpdateChecker.isUpdateAvailable(this@PlayerActivity, release.version)) return@launch
+            if (AppSettings.skippedUpdateVersion(this@PlayerActivity) == release.version) return@launch
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                if (!isFinishing && !isDestroyed) {
+                    UpdateChecker.showDialog(this@PlayerActivity, release)
+                }
+            } else {
+                lifecycle.whenResumed {
+                    if (!isFinishing && !isDestroyed) {
+                        UpdateChecker.showDialog(this@PlayerActivity, release)
+                    }
+                }
+            }
+        }
     }
 
     private fun initializePlayer() {

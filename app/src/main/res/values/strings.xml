@@ -38,4 +38,17 @@
     <string name="developer_name">Faizan Khalid</string>
     <string name="version_format">v%1$s</string>
     <string name="made_with_love">Made with ♥ by %1$s</string>
+    <string name="auto_update_title">Auto update</string>
+    <string name="auto_update_description">Check for updates in the background when the app opens.</string>
+    <string name="check_for_update_title">Check for update</string>
+    <string name="check_for_update_description">Look for a newer release on GitHub.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_message">YourTV v%1$s is available. You have v%2$s.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="skip_this_version">Skip this version</string>
+    <string name="checking_for_update">Checking for updates…</string>
+    <string name="update_up_to_date">You\'re on the latest version.</string>
+    <string name="update_check_failed">Couldn\'t check for updates.</string>
+    <string name="no_browser_available">No browser available to open the release page.</string>
 </resources>

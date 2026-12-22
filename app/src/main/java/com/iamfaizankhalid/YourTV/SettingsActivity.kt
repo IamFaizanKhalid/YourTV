@@ -12,7 +12,10 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.UnderlineSpan
 import android.view.KeyEvent
 import android.view.View
+import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,6 +24,7 @@ import com.iamfaizankhalid.YourTV.databinding.ActivitySettingsBinding
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
+    private var checkingUpdate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +35,11 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.autoStartRow.setOnClickListener { toggleAutoStart() }
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
+
+        binding.autoUpdateRow.setOnClickListener { toggleAutoUpdate() }
+        binding.autoUpdateSwitch.isChecked = AppSettings.isAutoUpdateEnabled(this)
+
+        binding.checkUpdateRow.setOnClickListener { checkForUpdate() }
 
         binding.bandwidthLimitRow.setOnClickListener { changeBandwidthLimit(1) }
         updateBandwidthLimitLabel()
@@ -50,6 +59,7 @@ class SettingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
+        binding.autoUpdateSwitch.isChecked = AppSettings.isAutoUpdateEnabled(this)
         updateBandwidthLimitLabel()
         updateForceMaxResolutionLabel()
         updateVolumeBoostLabel()
@@ -185,6 +195,29 @@ class SettingsActivity : AppCompatActivity() {
                 )
             )
         } catch (_: ActivityNotFoundException) {
+        }
+    }
+
+    private fun toggleAutoUpdate() {
+        val enabled = !AppSettings.isAutoUpdateEnabled(this)
+        AppSettings.setAutoUpdateEnabled(this, enabled)
+        binding.autoUpdateSwitch.isChecked = enabled
+    }
+
+    private fun checkForUpdate() {
+        if (checkingUpdate) return
+        checkingUpdate = true
+        Toast.makeText(this, R.string.checking_for_update, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val release = UpdateChecker.latestRelease()
+            checkingUpdate = false
+            if (release == null) {
+                Toast.makeText(this@SettingsActivity, R.string.update_check_failed, Toast.LENGTH_SHORT).show()
+            } else if (UpdateChecker.isUpdateAvailable(this@SettingsActivity, release.version)) {
+                UpdateChecker.showDialog(this@SettingsActivity, release)
+            } else {
+                Toast.makeText(this@SettingsActivity, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
