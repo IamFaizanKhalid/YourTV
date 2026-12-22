@@ -11,6 +11,18 @@ object AppSettings {
     private const val KEY_AUTO_START = "auto_start"
     private const val KEY_BANDWIDTH_LIMIT = "bandwidth_limit_kbps"
     private const val KEY_FORCE_MAX_RESOLUTION = "force_max_resolution"
+    private const val KEY_VOLUME_BOOST = "volume_boost"
+
+    fun volumeBoost(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_VOLUME_BOOST, 0)
+
+    fun setVolumeBoost(context: Context, value: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_VOLUME_BOOST, value)
+            .apply()
+    }
 
     fun forceMaxResolution(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

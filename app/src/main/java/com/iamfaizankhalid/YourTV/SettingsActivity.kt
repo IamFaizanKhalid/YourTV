@@ -32,6 +32,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.forceMaxResolutionRow.setOnClickListener { changeForceMaxResolution(1) }
         updateForceMaxResolutionLabel()
 
+        binding.volumeBoostRow.setOnClickListener { changeVolumeBoost(1) }
+        updateVolumeBoostLabel()
+
         binding.permissionButton.setOnClickListener { openOverlaySettings() }
 
         binding.autoStartRow.requestFocus()
@@ -42,6 +45,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
         updateBandwidthLimitLabel()
         updateForceMaxResolutionLabel()
+        updateVolumeBoostLabel()
         updatePermissionRow()
     }
 
@@ -71,6 +75,10 @@ class SettingsActivity : AppCompatActivity() {
                             changeForceMaxResolution(-1)
                             return true
                         }
+                        binding.volumeBoostRow -> {
+                            changeVolumeBoost(-1)
+                            return true
+                        }
                     }
                 }
                 KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -81,6 +89,10 @@ class SettingsActivity : AppCompatActivity() {
                         }
                         binding.forceMaxResolutionRow -> {
                             changeForceMaxResolution(1)
+                            return true
+                        }
+                        binding.volumeBoostRow -> {
+                            changeVolumeBoost(1)
                             return true
                         }
                     }
@@ -112,6 +124,17 @@ class SettingsActivity : AppCompatActivity() {
         val enabled = BandwidthLimit.get(this) != BandwidthLimit.NONE
         binding.forceMaxResolutionRow.alpha = if (enabled) 1f else 0.5f
         binding.forceMaxResolutionRow.isClickable = enabled
+    }
+
+    private fun changeVolumeBoost(delta: Int) {
+        val next = VolumeBoost.next(this, VolumeBoost.get(this), delta)
+        VolumeBoost.set(this, next)
+        updateVolumeBoostLabel()
+    }
+
+    private fun updateVolumeBoostLabel() {
+        binding.volumeBoostValue.text =
+            VolumeBoost.label(this, VolumeBoost.get(this))
     }
 
     private fun updateBandwidthLimitLabel() {

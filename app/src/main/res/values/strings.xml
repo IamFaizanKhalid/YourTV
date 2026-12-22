@@ -29,4 +29,10 @@
     <string name="force_max_resolution_title">Force max resolution</string>
     <string name="force_max_resolution_description">Fall back to this resolution if playback keeps buffering. Options follow the bandwidth limit.</string>
     <string name="force_max_resolution_disabled">Disabled</string>
+    <string name="volume_boost_title">Volume boost</string>
+    <string name="volume_boost_description">Make playback louder without changing your TV volume.</string>
+    <string name="volume_boost_off">Off</string>
+    <string name="volume_boost_low">Low</string>
+    <string name="volume_boost_medium">Medium</string>
+    <string name="volume_boost_high">High</string>
 </resources>

@@ -2,6 +2,7 @@ package com.iamfaizankhalid.YourTV
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.media.audiofx.LoudnessEnhancer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -86,6 +87,7 @@ class PlayerActivity : AppCompatActivity() {
     private val forcedCaps = mutableMapOf<Int, Int>()
     private var capAppliedAt = 0L
     private var appliedForceMax = ForceMaxResolution.DISABLED
+    private var loudnessEnhancer: LoudnessEnhancer? = null
     private var retryCountdown: Runnable? = null
     private var startupCheck: Runnable? = null
     private var bufferingStatus: Runnable? = null
@@ -372,6 +374,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyVolumeBoost()
 
         // Settings may have changed while this activity was stopped. Any saved
         // per-channel caps only make sense for the settings they were made under.
@@ -410,6 +413,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onStop() {
         if (channelListOpen) closeChannelList()
+        releaseVolumeBoost()
         super.onStop()
         if (currentVideoId != null) {
             reloadOnResume = true
@@ -434,7 +438,33 @@ class PlayerActivity : AppCompatActivity() {
         cancelStartupCheck()
         cancelBufferingStatus()
         releaseBandwidthProxy(clearOverride = true)
+        releaseVolumeBoost()
         super.onDestroy()
+    }
+
+    private fun applyVolumeBoost() {
+        val gain = VolumeBoost.gainMb(VolumeBoost.get(this))
+        if (gain <= 0) {
+            releaseVolumeBoost()
+            return
+        }
+        try {
+            val enhancer = loudnessEnhancer ?: LoudnessEnhancer(0).also { loudnessEnhancer = it }
+            enhancer.setTargetGain(gain)
+            enhancer.enabled = true
+            Log.d(TAG, "Volume boost ${gain} mB, hasControl=${enhancer.hasControl()}")
+        } catch (error: Throwable) {
+            Log.w(TAG, "Volume boost unavailable", error)
+            releaseVolumeBoost()
+        }
+    }
+
+    private fun releaseVolumeBoost() {
+        try {
+            loudnessEnhancer?.release()
+        } catch (_: Throwable) {
+        }
+        loudnessEnhancer = null
     }
 
     private fun hideSystemBars() {
