@@ -396,6 +396,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        UpdateChecker.installPendingIfReady(this)
         applyVolumeBoost()
 
         // Settings may have changed while this activity was stopped. Any saved

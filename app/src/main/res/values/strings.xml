@@ -16,6 +16,9 @@
     <string name="settings">Settings</string>
     <string name="channels">Channels</string>
     <string name="settings_subtitle">Control how YourTV behaves on your TV.</string>
+    <string name="settings_group_startup">Startup</string>
+    <string name="settings_group_playback">Playback</string>
+    <string name="settings_group_updates">Updates</string>
     <string name="auto_start_title">Open when the TV starts</string>
     <string name="auto_start_description">Launch YourTV when the TV boots.</string>
     <string name="auto_start_permission_title">Auto-start permission</string>
@@ -40,8 +43,7 @@
     <string name="made_with_love">Made with ♥ by %1$s</string>
     <string name="auto_update_title">Auto update</string>
     <string name="auto_update_description">Check for updates in the background when the app opens.</string>
-    <string name="check_for_update_title">Check for update</string>
-    <string name="check_for_update_description">Look for a newer release on GitHub.</string>
+    <string name="check_for_update_title">Check now</string>
     <string name="update_available_title">Update available</string>
     <string name="update_available_message">YourTV v%1$s is available. You have v%2$s.</string>
     <string name="update_now">Update now</string>
@@ -51,4 +53,10 @@
     <string name="update_up_to_date">You\'re on the latest version.</string>
     <string name="update_check_failed">Couldn\'t check for updates.</string>
     <string name="no_browser_available">No browser available to open the release page.</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_downloading_message">Downloading v%1$s… %2$d%%</string>
+    <string name="update_download_in_progress">An update download is already in progress.</string>
+    <string name="update_download_failed">Couldn\'t download the update.</string>
+    <string name="update_allow_install_prompt">Allow YourTV to install updates, then come back to finish.</string>
+    <string name="update_install_failed">Can\'t open the package installer.</string>
 </resources>

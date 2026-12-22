@@ -36,10 +36,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.autoStartRow.setOnClickListener { toggleAutoStart() }
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
 
-        binding.autoUpdateRow.setOnClickListener { toggleAutoUpdate() }
+        binding.autoUpdateToggle.setOnClickListener { toggleAutoUpdate() }
         binding.autoUpdateSwitch.isChecked = AppSettings.isAutoUpdateEnabled(this)
 
-        binding.checkUpdateRow.setOnClickListener { checkForUpdate() }
+        binding.checkUpdateButton.setOnClickListener { checkForUpdate() }
 
         binding.bandwidthLimitRow.setOnClickListener { changeBandwidthLimit(1) }
         updateBandwidthLimitLabel()
@@ -58,6 +58,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        UpdateChecker.installPendingIfReady(this)
         binding.autoStartSwitch.isChecked = AppSettings.isAutoStartEnabled(this)
         binding.autoUpdateSwitch.isChecked = AppSettings.isAutoUpdateEnabled(this)
         updateBandwidthLimitLabel()

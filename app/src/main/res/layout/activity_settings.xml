@@ -27,11 +27,20 @@
         android:textColor="@color/text_secondary"
         android:textSize="18sp" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/settings_group_startup"
+        android:textColor="@color/accent"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
     <LinearLayout
         android:id="@+id/autoStartRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/settings_row_background"
         android:clickable="true"
         android:focusable="true"
@@ -72,17 +81,16 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/autoUpdateRow"
+        android:id="@+id/permissionRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/settings_row_background"
-        android:clickable="true"
-        android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="24dp"
-        android:paddingVertical="20dp">
+        android:paddingVertical="20dp"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -93,70 +101,56 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/auto_update_title"
+                android:text="@string/auto_start_permission_title"
                 android:textColor="@color/text_primary"
-                android:textSize="24sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="@string/auto_update_description"
+                android:text="@string/auto_start_permission_description"
                 android:textColor="@color/text_secondary"
-                android:textSize="16sp" />
+                android:textSize="15sp" />
         </LinearLayout>
 
-        <Switch
-            android:id="@+id/autoUpdateSwitch"
+        <TextView
+            android:id="@+id/permissionStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:clickable="false"
-            android:focusable="false" />
-    </LinearLayout>
+            android:layout_marginStart="16dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-    <LinearLayout
-        android:id="@+id/checkUpdateRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/settings_row_background"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="20dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
+        <Button
+            android:id="@+id/permissionButton"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/check_for_update_title"
-                android:textColor="@color/text_primary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/check_for_update_description"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp" />
-        </LinearLayout>
+            android:layout_marginStart="16dp"
+            android:background="@drawable/settings_button_background"
+            android:focusable="true"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="10dp"
+            android:text="@string/allow"
+            android:textColor="@color/text_primary" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/settings_group_playback"
+        android:textColor="@color/accent"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:id="@+id/bandwidthLimitRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/settings_row_background"
         android:clickable="true"
         android:focusable="true"
@@ -202,7 +196,7 @@
         android:id="@+id/forceMaxResolutionRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/settings_row_background"
         android:clickable="true"
         android:focusable="true"
@@ -244,12 +238,11 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-
     <LinearLayout
         android:id="@+id/volumeBoostRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/settings_row_background"
         android:clickable="true"
         android:focusable="true"
@@ -291,60 +284,77 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/settings_group_updates"
+        android:textColor="@color/accent"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
     <LinearLayout
-        android:id="@+id/permissionRow"
+        android:id="@+id/autoUpdateRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
+        android:addStatesFromChildren="true"
         android:background="@drawable/settings_row_background"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingVertical="20dp"
-        android:visibility="gone">
+        android:paddingVertical="20dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/autoUpdateToggle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auto_update_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/auto_update_description"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/autoUpdateSwitch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/auto_start_permission_title"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/auto_start_permission_description"
-                android:textColor="@color/text_secondary"
-                android:textSize="15sp" />
+                android:clickable="false"
+                android:focusable="false" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/permissionStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
         <Button
-            android:id="@+id/permissionButton"
+            android:id="@+id/checkUpdateButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:background="@drawable/settings_row_background"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/settings_button_background"
             android:focusable="true"
             android:paddingHorizontal="24dp"
             android:paddingVertical="10dp"
-            android:text="@string/allow"
+            android:text="@string/check_for_update_title"
+            android:textAllCaps="false"
             android:textColor="@color/text_primary" />
     </LinearLayout>
 
@@ -352,7 +362,7 @@
         android:id="@+id/aboutSection"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="32dp"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingBottom="24dp">

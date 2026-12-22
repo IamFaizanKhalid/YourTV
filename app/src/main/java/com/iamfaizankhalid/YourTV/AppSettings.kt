@@ -14,6 +14,7 @@ object AppSettings {
     private const val KEY_VOLUME_BOOST = "volume_boost"
     private const val KEY_AUTO_UPDATE = "auto_update"
     private const val KEY_SKIPPED_UPDATE_VERSION = "skipped_update_version"
+    private const val KEY_PENDING_UPDATE_APK = "pending_update_apk"
 
     fun isAutoUpdateEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -34,6 +35,17 @@ object AppSettings {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SKIPPED_UPDATE_VERSION, version)
+            .apply()
+    }
+
+    fun pendingUpdateApk(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_PENDING_UPDATE_APK, "").orEmpty()
+
+    fun setPendingUpdateApk(context: Context, path: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_PENDING_UPDATE_APK, path)
             .apply()
     }
 
